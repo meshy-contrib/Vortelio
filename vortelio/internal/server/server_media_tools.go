@@ -507,10 +507,17 @@ func (m *mediaProvider) generate3D(argsJSON string) (string, error) {
 	if strings.TrimSpace(a.Prompt) == "" && strings.TrimSpace(a.InputFile) == "" {
 		return "", fmt.Errorf("provide a prompt or an input_file")
 	}
-	// Prefer a configured cloud 3D provider (BYOK: fal.ai).
+	// Prefer a configured cloud 3D provider (BYOK: fal.ai, Meshy).
 	var cloudErr error
-	if p, key, ok := cloud.ConfiguredMediaProvider("3d"); ok && strings.TrimSpace(a.Prompt) != "" {
-		data, ext, err := cloud.GenerateMedia(p.ID, key, a.Model, a.Prompt)
+	p, key, ok := cloud.ConfiguredMediaProvider("3d")
+	// Meshy is text-only here: an input image goes to the local image-to-3D model.
+	textOnly := p.ID == "meshy_3d" && strings.TrimSpace(a.InputFile) != ""
+	if ok && !textOnly && strings.TrimSpace(a.Prompt) != "" {
+		model := a.Model
+		if p.ID == "meshy_3d" {
+			model = "" // the tool's model argument names local models
+		}
+		data, ext, err := cloud.GenerateMedia(p.ID, key, model, a.Prompt)
 		if err == nil {
 			return m.saveArtifact("3d", ext, "model/"+ext, data)
 		}

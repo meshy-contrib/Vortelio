@@ -2,6 +2,10 @@
 
 All notable changes to this project. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [SemVer](https://semver.org).
 
+## [Unreleased]
+### Added
+- Meshy as an opt-in cloud 3D provider (text-to-GLB) for the agent's `generate_3d` tool: connect a Meshy API key under Cloud models, or set `MESHY_API_KEY`. A saved fal.ai 3D key still takes precedence, and without either key 3D generation stays local.
+
 ## [0.4.11] — 2026-12-22
 ### Removed
 - **The Vortelio account**: sign-in, cloud-saved chats, plans, Stripe checkout and the OpenRouter proxy are gone from the app. It opens straight into the chat; local chats and cloud models with your own API key work as before. The Windows binary goes from 41.8 MB to 15.5 MB. Settings of older versions found in `config.json` are kept.

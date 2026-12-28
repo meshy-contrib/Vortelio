@@ -8,13 +8,14 @@ import (
 	"io"
 	"mime/multipart"
 	"net/http"
+	"os"
 	"strings"
 	"time"
 )
 
 // Media cloud generation (image / audio / video / 3D) via BYOK APIs. fal.ai is a
 // near-universal provider (one API, model id selects the task), complemented by
-// OpenAI (image + TTS) and ElevenLabs (TTS). Keys are stored like LLM keys.
+// OpenAI (image + TTS), ElevenLabs (TTS) and Meshy (text-to-3D). Keys are stored like LLM keys.
 
 // MediaProvider describes a configurable cloud media service.
 type MediaProvider struct {
@@ -38,6 +39,7 @@ var MediaProviders = []MediaProvider{
 	{ID: "fal_video", Name: "fal.ai (Video)", Type: "video", DefaultModel: "fal-ai/ltx-video", KeyHint: "https://fal.ai/dashboard/keys"},
 	// 3D
 	{ID: "fal_3d", Name: "fal.ai (3D)", Type: "3d", DefaultModel: "fal-ai/triposr", KeyHint: "https://fal.ai/dashboard/keys"},
+	{ID: "meshy_3d", Name: "Meshy (3D)", Type: "3d", DefaultModel: "latest", KeyHint: "https://www.meshy.ai/developers/keys"},
 }
 
 func FindMediaProvider(id string) (MediaProvider, bool) {
@@ -51,12 +53,17 @@ func FindMediaProvider(id string) (MediaProvider, bool) {
 
 // ConfiguredMediaProvider returns the first media provider of the given type that
 // has an API key set (so the agent can prefer cloud media when available).
+// Meshy also accepts its key from MESHY_API_KEY.
 func ConfiguredMediaProvider(mediaType string) (MediaProvider, string, bool) {
 	for _, p := range MediaProviders {
 		if p.Type != mediaType {
 			continue
 		}
-		if key := LoadKey(p.ID); key != "" {
+		key := LoadKey(p.ID)
+		if key == "" && p.ID == "meshy_3d" {
+			key = strings.TrimSpace(os.Getenv("MESHY_API_KEY"))
+		}
+		if key != "" {
 			return p, key, true
 		}
 	}
@@ -84,6 +91,8 @@ func GenerateMedia(providerID, key, model, prompt string) ([]byte, string, error
 		return genOpenAITTS(key, model, prompt)
 	case "elevenlabs":
 		return genElevenLabs(key, model, prompt)
+	case "meshy_3d":
+		return genMeshy(key, model, prompt)
 	default:
 		// fal.ai providers (image/video/3d) share one API.
 		if strings.HasPrefix(providerID, "fal") {

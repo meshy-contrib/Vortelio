@@ -199,6 +199,7 @@ vortelio code --plan                   # read-only: investigate and propose a pl
 - 🌐 **Web UI** — clean, minimal single-file UI, light & dark theme, code blocks, streaming; Agent → Developer mode with file explorer, working folder and approvals for risky actions
 - 🔌 **API compatibility** — drop-in for OpenAI `/v1/chat/completions` and Ollama `/api/chat`
 - ☁️ **Cloud proxy** — OpenAI, Anthropic, Gemini, Groq, Mistral, OpenRouter, Ollama Cloud
+- 🧊 **Cloud 3D (optional, your own key)** — fal.ai TripoSR or [Meshy](https://www.meshy.ai/developers/keys) text-to-GLB for the agent; Meshy also reads `MESHY_API_KEY`, and a saved fal.ai 3D key takes precedence
 - 🤖 **AI agents** — install/start/stop OpenClaw, Open Code, Open WebUI, Flowise, CrewAI from the UI
 - 🫂 **CrewAI orchestration** — build multi-agent teams with visual crew builder, run task pipelines locally using your own models
 - 🔄 **Background mode** — `vortelio serve --bg` to run headless; `vortelio stop` for graceful shutdown
